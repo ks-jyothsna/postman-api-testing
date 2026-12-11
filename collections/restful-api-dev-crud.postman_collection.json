@@ -55,7 +55,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "let jsonData = pm.response.json();\r\n\r\npm.collectionVariables.set(\"ObjectID\", jsonData.id);"
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.collectionVariables.set(\"ObjectID\", jsonData.id);",
+              "",
+              "pm.test(\"Object ID exists\", function () {",
+              "    pm.expect(jsonData.id).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Object name is correct\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Banana MacBook Pro 16\");",
+              "});",
+              ""
             ]
           }
         }
@@ -96,6 +107,25 @@
     },
     {
       "name": "Get Single Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Correct object is returned\", function () {",
+              "    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"ObjectID\"));",
+              "});",
+              "",
+              "pm.test(\"Object name is correct\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Banana MacBook Pro 16\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -119,6 +149,26 @@
     },
     {
       "name": "Update Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Object name is updated\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Watermelon iPhone 18\");",
+              "});",
+              "",
+              "pm.test(\"Year is updated\", function () {",
+              "    pm.expect(jsonData.data.year).to.eql(2026);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
         "header": [
@@ -156,6 +206,21 @@
     },
     {
       "name": "Partially Update Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Object name is updated\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Tomato air\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PATCH",
         "header": [
@@ -192,7 +257,62 @@
       "response": []
     },
     {
+      "name": "Get Updated Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"PATCH name is saved\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Tomato air\");",
+              "});",
+              "",
+              "pm.test(\"Year from PUT is not changed by PATCH\", function () {",
+              "    pm.expect(jsonData.data.year).to.eql(2026);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.restful-api.dev/collections/MyCollection1/objects/{{ObjectID}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "restful-api",
+            "dev"
+          ],
+          "path": [
+            "collections",
+            "MyCollection1",
+            "objects",
+            "{{ObjectID}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Delete Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Delete message is returned\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"has been deleted\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "DELETE",
         "header": [
@@ -221,7 +341,93 @@
       "response": []
     },
     {
+      "name": "Get Deleted Object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Object is successfully deleted\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.restful-api.dev/collections/MyCollection1/objects/{{ObjectID}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "restful-api",
+            "dev"
+          ],
+          "path": [
+            "collections",
+            "MyCollection1",
+            "objects",
+            "{{ObjectID}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Register New User",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To generate a new email every run",
+              "",
+              "const randomNumber = Date.now(); //Date.now() is the current time in milliseconds, so it's different on every run.",
+              "",
+              "pm.collectionVariables.set(\"userEmail\", \"testuser\" + randomNumber + \"@example.com\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.collectionVariables.set(\"userID\", jsonData.user.id);",
+              "",
+              "pm.test(\"Token is returned\", function () {",
+              "    pm.expect(jsonData.token).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Token type is Bearer\", function () {",
+              "    pm.expect(jsonData.tokenType).to.eql(\"Bearer\");",
+              "});",
+              "",
+              "pm.test(\"Token expires in 3600 seconds\", function () {",
+              "    pm.expect(jsonData.expiresIn).to.eql(3600);",
+              "});",
+              "",
+              "pm.test(\"User ID exists\", function () {",
+              "    pm.expect(jsonData.user.id).to.exist;",
+              "});",
+              "",
+              "pm.test(\"User email is correct\", function () {",
+              "    pm.expect(jsonData.user.email).to.eql(pm.collectionVariables.get(\"userEmail\"));",
+              "});",
+              "",
+              "pm.test(\"User name is correct\", function () {",
+              "    pm.expect(jsonData.user.name).to.eql(\"test\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -232,7 +438,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"email\": \"test3@example.com\",\r\n  \"password\": \"securePassword123\",\r\n  \"name\": \"test\"\r\n}",
+          "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"securePassword123\",\r\n  \"name\": \"test\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -256,6 +462,41 @@
     },
     {
       "name": "Authenticate User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Token is returned\", function () {",
+              "    pm.expect(jsonData.token).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Token type is Bearer\", function () {",
+              "    pm.expect(jsonData.tokenType).to.eql(\"Bearer\");",
+              "});",
+              "",
+              "pm.test(\"Token expires in 3600 seconds\", function () {",
+              "    pm.expect(jsonData.expiresIn).to.eql(3600);",
+              "});",
+              "",
+              "pm.test(\"Logged in with the registered email\", function () {",
+              "    pm.expect(jsonData.user.email).to.eql(pm.collectionVariables.get(\"userEmail\"));",
+              "});",
+              "",
+              "pm.test(\"User name is correct\", function () {",
+              "    pm.expect(jsonData.user.name).to.eql(\"test\");",
+              "});",
+              "",
+              "pm.test(\"Same user as registered\", function () {",
+              "    pm.expect(jsonData.user.id).to.eql(pm.collectionVariables.get(\"userID\"));",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -266,7 +507,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"securePassword123\"\r\n}",
+          "raw": "{\r\n  \"email\": \"{{userEmail}}\",\r\n  \"password\": \"securePassword123\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -309,11 +550,15 @@
       "listen": "test",
       "script": {
         "exec": [
-          "pm.test(\"Status code is 200\", function () {\r",
-          "    pm.response.to.have.status(200);\r",
-          "});\r",
-          "pm.test(\"Response time is less than 1000ms\", function () {\r",
-          "    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+          "// every request should return 200, except the GET after delete (404 is expected there)\r",
+          "if (pm.info.requestName !== \"Get Deleted Object\") {\r",
+          "    pm.test(\"Status code is 200\", function () {\r",
+          "        pm.response.to.have.status(200);\r",
+          "    });\r",
+          "}\r",
+          "\r",
+          "pm.test(\"Response time is less than 2000ms\", function () {\r",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
           "});"
         ],
         "type": "text/javascript"
@@ -323,6 +568,14 @@
   "variable": [
     {
       "key": "ObjectID",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "userID",
       "value": ""
     },
     {

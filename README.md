@@ -22,26 +22,34 @@ postman-api-testing/
 
 Base URL: `https://api.restful-api.dev`
 
-| Request | Method | What it does |
+| Request | Method | Main checks |
 |---|---|---|
-| Get All Collections | GET | Lists my collections |
-| Get Objects | GET | Lists the objects in `MyCollection1` |
-| Create Object | POST | Creates an object and saves its `id` in the `ObjectID` collection variable |
-| Get Single Object | GET | Reads the created object by `{{ObjectID}}` |
-| Update Object | PUT | Replaces the whole object |
-| Partially Update Object | PATCH | Changes only the name |
-| Delete Object | DELETE | Deletes the object |
-| Register New User | POST | Registers a test user |
-| Authenticate User | POST | Logs in with a test user |
+| Get All Collections | GET | Status and response time |
+| Get Objects | GET | Status and response time |
+| Create Object | POST | id exists, name is correct; saves the id in `ObjectID` |
+| Get Single Object | GET | the returned id matches `ObjectID`, name is correct |
+| Update Object | PUT | name and year are updated |
+| Partially Update Object | PATCH | name is updated |
+| Get Updated Object | GET | PATCH name is saved and the year from PUT is not changed |
+| Delete Object | DELETE | response includes "has been deleted" |
+| Get Deleted Object | GET | returns 404 |
+| Register New User | POST | token, token type Bearer, expiry 3600 seconds, user id, email and name are correct |
+| Authenticate User | POST | same token checks, logged in with the registered email, same user id as register |
 
-**Tests (collection level, run after every request):**
+**Collection level tests (run after every request):**
 
-* Status code is 200
-* Response time is less than 1000 ms
+* Status code is 200, for every request except Get Deleted Object, where 404 is expected
+* Response time is less than 2000 ms
 
-**Request chaining:** Create Object saves the new id with `pm.collectionVariables.set("ObjectID", jsonData.id)`, and the GET, PUT, PATCH and DELETE requests use `{{ObjectID}}` in the URL.
+**Request chaining:**
 
-**Authentication:** the collection uses API Key auth (`x-api-key` header) with the value `{{api_key}}`. The users in the register and login bodies are dummy test accounts.
+* Create Object saves the new id with `pm.collectionVariables.set("ObjectID", jsonData.id)`, and the GET, PUT, PATCH and DELETE requests use `{{ObjectID}}` in the URL.
+* A pre-request script on Register New User makes a new email every run with `"testuser" + Date.now() + "@example.com"`, so the collection can be run again without a "user already exists" error.
+* Register New User saves the user id in `userID`, and Authenticate User logs in with the same `{{userEmail}}` and checks it gets the same user back.
+
+**PUT vs PATCH:** Get Updated Object checks that PATCH changed only the name and kept the year that PUT set.
+
+**Authentication:** the collection uses API Key auth (`x-api-key` header) with the value `{{api_key}}`. The users created by register and login are dummy test accounts.
 
 ## 2. Trello API Tests
 
@@ -75,7 +83,7 @@ The requests run in order and each one uses the ids saved by the requests before
 1. Get a free API key from https://restful-api.dev.
 2. In Postman, click **Import** and select `collections/restful-api-dev-crud.postman_collection.json`.
 3. Open the collection, go to the **Variables** tab and put your key in the **Current value** of `api_key`.
-4. Run the collection with the **Collection Runner**. Keep the request order, because Create Object sets the id used by the requests after it.
+4. Run the collection with the **Collection Runner**. Keep the request order, because Create Object and Register New User save values used by the requests after them.
 
 ### Trello
 
@@ -88,7 +96,7 @@ The requests run in order and each one uses the ids saved by the requests before
 
 * No real keys or tokens are stored in this repository. The files only contain the placeholders `YOUR_API_KEY`, `YOUR_TRELLO_API_KEY` and `YOUR_TRELLO_TOKEN`.
 * Keep your real values in **Current value** only, so they are not saved when you export or share a collection.
-* The response time test uses 1000 ms. A slow network can make it fail even when the API works.
+* The response time tests use 2000 ms for restful-api.dev and 1000 ms for Trello. A slow network can make them fail even when the API works.
 
 ## Tools
 
