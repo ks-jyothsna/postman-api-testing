@@ -1,0 +1,941 @@
+{
+  "info": {
+    "_postman_id": "c02aab5c-d200-4d3a-859f-0116f622d107",
+    "name": "Trello API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To get the board ID",
+              "",
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.environment.set(\"boardID\", jsonData.id);",
+              "",
+              "//check if id, name, and url exist in the response",
+              "pm.test(\"Check if Board ID exists\", function () {",
+              "    pm.expect(jsonData.id).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Check if name exists\", function () {",
+              "    pm.expect(jsonData.name).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Check if URL exists\", function () {",
+              "    pm.expect(jsonData.url).to.exist;",
+              "});",
+              "",
+              "//check if the board is created with the right name",
+              "let createdboardname = pm.environment.get(\"boardName\");",
+              "",
+              "pm.test(\"Correct Board Name\", function () {",
+              "    pm.expect(jsonData.name).to.eql(createdboardname);",
+              "});",
+              "",
+              "//check for status code ",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To generate a random board name",
+              "",
+              "const randomNumber = Math.floor(100 + Math.random() * 900);",
+              "",
+              "pm.environment.set(\"boardName\", \"Myboard\" + randomNumber);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/?name={{boardName}}&key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            ""
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{boardName}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Created Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// check that the 'closed' field in the JSON data has the value false\r\nlet jsonData = pm.response.json();\r\n\r\npm.test(\"Board is not closed\", function () {\r\n    pm.expect(jsonData.closed).to.eql(false);\r\n});\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/{{boardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            "{{boardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create List",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To generate a random list name\r\n\r\nconst randomNumber = Math.floor(100 + Math.random() * 900);\r\n\r\npm.environment.set(\"listName\", \"MyList\" + randomNumber);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To get the list ID\r\n\r\nlet jsonData = pm.response.json();\r\n\r\npm.environment.set(\"listID\", jsonData.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/lists?name={{listName}}&idBoard={{boardID}}&key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{listName}}"
+            },
+            {
+              "key": "idBoard",
+              "value": "{{boardID}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Created List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"List name is correct\", function () {",
+              "    pm.expect(jsonData.name).to.eql(pm.environment.get(\"listName\"));",
+              "});",
+              "",
+              "pm.test(\"List belongs to the board\", function () {",
+              "    pm.expect(jsonData.idBoard).to.eql(pm.environment.get(\"boardID\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/lists/{{listID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists",
+            "{{listID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Card",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To generate a random card name\r\n\r\nconst randomNumber = Math.floor(100 + Math.random() * 900);\r\n\r\npm.environment.set(\"cardName\", \"MyCard\" + randomNumber);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//To get the card ID\r\n\r\nlet jsonData = pm.response.json();\r\n\r\npm.environment.set(\"cardID\", jsonData.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards?name={{cardName}}&idList={{listID}}&key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{cardName}}"
+            },
+            {
+              "key": "idList",
+              "value": "{{listID}}"
+            },
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Created Card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Card name is correct\", function () {",
+              "    pm.expect(jsonData.name).to.eql(pm.environment.get(\"cardName\"));",
+              "});",
+              "",
+              "pm.test(\"Card belongs to the list\", function () {",
+              "    pm.expect(jsonData.idList).to.eql(pm.environment.get(\"listID\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards/{{cardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards",
+            "{{cardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Test to check the name\r\n\r\npm.test(\"Check if the board name is updated\", function () {\r\n    pm.expect(pm.response.json().name).to.eql(\"Updated board name\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/{{boardID}}?key={{trello_api_key}}&token={{trello_token}}&name=Updated board name",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            "{{boardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            },
+            {
+              "key": "name",
+              "value": "Updated board name"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Updated Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// check that the 'closed' field in the JSON data has the value false",
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Board is not closed\", function () {",
+              "    pm.expect(jsonData.closed).to.eql(false);",
+              "});",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Board name is updated\", function () {",
+              "    pm.expect(jsonData.name).to.eql(\"Updated board name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/{{boardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            "{{boardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"List name is updated\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Updated list name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/lists/{{listID}}?key={{trello_api_key}}&token={{trello_token}}&name=Updated list name",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists",
+            "{{listID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            },
+            {
+              "key": "name",
+              "value": "Updated list name"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Updated List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Updated list name is saved\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Updated list name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/lists/{{listID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists",
+            "{{listID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Card name is updated\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Updated Card name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards/{{cardID}}?key={{trello_api_key}}&token={{trello_token}}&name=Updated Card name",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards",
+            "{{cardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            },
+            {
+              "key": "name",
+              "value": "Updated Card name"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Updated Card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Updated card name is saved\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Updated Card name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards/{{cardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards",
+            "{{cardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards/{{cardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards",
+            "{{cardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Deleted Card",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Card is successfully deleted\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/cards/{{cardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "cards",
+            "{{cardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Archive List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"List is closed\", function () {",
+              "    pm.expect(pm.response.json().closed).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "value",
+              "value": "true",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/1/lists/{{listID}}/closed?key={{trello_api_key}}&token={{trello_token}}&value=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists",
+            "{{listID}}",
+            "closed"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            },
+            {
+              "key": "value",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Archived List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// check that the list is archived (closed = true)",
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"List is archived\", function () {",
+              "    pm.expect(jsonData.closed).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/lists/{{listID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "lists",
+            "{{listID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "//check for status code ",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "let jsonData = pm.response.json();",
+              "",
+              "pm.test(\"value is null\", function(){",
+              "    pm.expect(jsonData._value).to.eql(null);",
+              "})",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/{{boardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            "{{boardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Deleted Board",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// check that the deleted board cannot be fetched\r\npm.test(\"Board is successfully deleted\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response body includes the expected text\", function() {\r\n    pm.expect(pm.response.text()).to.include(\"The requested resource was not found.\");\r\n})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/1/boards/{{boardID}}?key={{trello_api_key}}&token={{trello_token}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "1",
+            "boards",
+            "{{boardID}}"
+          ],
+          "query": [
+            {
+              "key": "key",
+              "value": "{{trello_api_key}}"
+            },
+            {
+              "key": "token",
+              "value": "{{trello_token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "// response time less than 1 sec\r",
+          "pm.test(\"Response time is less than 1000ms\", function () {\r",
+          "    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+          "});"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ]
+}

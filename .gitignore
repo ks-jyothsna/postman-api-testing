@@ -1,0 +1,3 @@
+# Real environment files hold keys and tokens. Only the .example.json template is committed.
+*.postman_environment.json
+*.postman_globals.json
