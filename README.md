@@ -16,7 +16,22 @@ postman-api-testing/
     trello-api-tests.postman_collection.json
   environments/
     trello-api.postman_environment.example.json
+  screenshots/
+    restful-api-run.png
+    trello-run.png
 ```
+
+## Run results
+
+Both collections run in the Postman Collection Runner with all tests passing.
+
+**restful-api.dev CRUD Tests:** 44 tests, 0 errors
+
+![restful-api.dev run results](screenshots/restful-api-run.png)
+
+**Trello API Tests:** 53 tests, 0 errors
+
+![Trello run results](screenshots/trello-run.png)
 
 ## 1. restful-api.dev CRUD Tests
 
